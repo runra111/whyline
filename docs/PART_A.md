@@ -7,8 +7,10 @@
   причиной, автором, датой и ссылками на ADR-007 и комментарий; панель в задаче получает данные.
 - Тестовые данные: проект `SHOP` (SHOP-1, SHOP-2), пространство `ENG` (страница ADR-007).
   Часть B дополняет их своими.
-- Не проверено: видимость MCP-инструментов в Rovo Studio (нужен вход на id.atlassian.com)
-  и внешний MCP для Claude Code.
+- Внешний MCP включён в Atlassian Administration (Connected apps → whyline → Tools: Enabled).
+  Адрес `https://mcp.atlassian.com/forge/f35e51e7-18bc-4c86-ac31-1a5d1b2446f6` отвечает 401 с
+  OAuth-метаданными, то есть ждёт входа. `skills/whyline/SKILL.md` готов.
+- Не проверено: вызов инструментов из Claude после OAuth-согласия; видимость в Rovo Studio.
 
 Делают: Арнур + Claude. Файлы: `manifest.yml`, `src/index.js`, `src/lib/`, `skills/`, `test/`.
 
