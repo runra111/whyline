@@ -18,6 +18,17 @@ Atlassian Forge app for [Codegeist 2026](https://codegeist2026.devpost.com/), ca
 - **Rovo agent** "WhyLine".
 - **Jira issue panel** with the decisions behind an issue.
 
+## Use it from Claude Code, Cursor or any MCP client
+1. An Atlassian admin enables WhyLine's tools: *Atlassian Administration → Apps → Sites → your site →
+   Connected apps → WhyLine → View app details → Tools*.
+2. Add the server:
+   ```
+   claude mcp add --transport http whyline https://mcp.atlassian.com/forge/f35e51e7-18bc-4c86-ac31-1a5d1b2446f6
+   ```
+3. Copy [`skills/whyline/SKILL.md`](skills/whyline/SKILL.md) into your agent's skills folder
+   (for Claude Code: `.claude/skills/whyline/SKILL.md`). It tells the agent to check the recorded
+   decision before changing code that looks odd.
+
 ## Development
 ```
 npm install
