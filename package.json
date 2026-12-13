@@ -1,0 +1,20 @@
+{
+  "name": "whyline",
+  "version": "0.1.0",
+  "description": "WhyLine: why is this line of code the way it is? Answers from Jira and Confluence, for Rovo and any MCP coding agent (Atlassian Forge app)",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/frontend/main.jsx --bundle --format=iife --target=es2020 --jsx=automatic --outfile=static/app/build/app.js",
+    "watch": "npm run build -- --watch",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^5.0.0",
+    "@forge/resolver": "^1.6.0"
+  },
+  "devDependencies": {
+    "@forge/bridge": "^4.0.0",
+    "esbuild": "^0.24.0"
+  }
+}

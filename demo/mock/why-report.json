@@ -1,0 +1,50 @@
+{
+  "query": { "type": "issue", "issueKey": "SHOP-42" },
+  "issues": [
+    {
+      "key": "SHOP-42",
+      "summary": "Payments fail during evening peak",
+      "status": "Done",
+      "url": "https://example.atlassian.net/browse/SHOP-42",
+      "assignee": "Dana Lee",
+      "updated": "2026-11-03T10:15:00Z"
+    },
+    {
+      "key": "SHOP-57",
+      "summary": "Remove payment retry? (proposal)",
+      "status": "Won't do",
+      "url": "https://example.atlassian.net/browse/SHOP-57",
+      "assignee": "Max Ivanov",
+      "updated": "2026-11-20T08:02:00Z"
+    }
+  ],
+  "pages": [
+    {
+      "id": "98311",
+      "title": "ADR-007: Retry policy for the bank payment API",
+      "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/98311",
+      "excerpt": "Retry up to 3 times with 200/400/800 ms backoff. More retries cause duplicate charges."
+    }
+  ],
+  "decisions": [
+    {
+      "text": "We decided to retry bank payment calls at most 3 times, because the bank API times out under evening load and a 4th retry starts creating duplicate charges.",
+      "sourceType": "confluence",
+      "sourceTitle": "ADR-007: Retry policy for the bank payment API",
+      "sourceUrl": "https://example.atlassian.net/wiki/spaces/ENG/pages/98311",
+      "author": "Dana Lee",
+      "date": "2026-11-02T16:40:00Z",
+      "confidence": 0.9
+    },
+    {
+      "text": "Do not remove the retry: without it 4% of evening payments failed (see SHOP-42 incident notes).",
+      "sourceType": "jira-comment",
+      "sourceTitle": "SHOP-57 comment",
+      "sourceUrl": "https://example.atlassian.net/browse/SHOP-57?focusedCommentId=10231",
+      "author": "Dana Lee",
+      "date": "2026-11-20T08:00:00Z",
+      "confidence": 0.8
+    }
+  ],
+  "warnings": []
+}

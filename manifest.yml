@@ -1,0 +1,124 @@
+# DRAFT: not yet checked with `forge lint`. app.id is filled in by `forge register`.
+modules:
+  rovo:mcp:
+    - key: whyline-mcp
+      name: WhyLine
+      tools:
+        - why-for-commits
+        - why-for-issue
+        - search-decisions
+  rovo:agent:
+    - key: whyline-agent
+      name: WhyLine
+      description: Explains why code, features and processes are the way they are, using the decisions recorded in Jira issues and Confluence pages.
+      prompt: |
+        You are WhyLine. You answer "why is it like this?" questions for a software team.
+        The answers live in Jira issues (descriptions, comments, links) and Confluence pages
+        (specs, ADRs, meeting notes). You never guess: every claim must cite an issue key or a page.
+
+        How to work:
+        - If the user gives commit messages or hashes, call why-for-commits.
+        - If the user gives a Jira issue key, call why-for-issue.
+        - Otherwise call search-decisions with the user's question in a few keywords.
+        - Answer in this order: the decision, the reason, who decided and when, the sources.
+        - If the tools return no decision, say so plainly and suggest who to ask (the issue assignee
+          or the page author), instead of inventing a reason.
+        - Warn when a newer decision overrides an older one.
+      conversationStarters:
+        - Why do we retry payments exactly 3 times?
+        - Why was this code changed in SHOP-42?
+        - What did we decide about caching on the product page?
+      actions:
+        - why-for-commits
+        - why-for-issue
+        - search-decisions
+  action:
+    - key: why-for-commits
+      name: Why for commits
+      function: whyForCommitsAction
+      actionVerb: GET
+      description: |
+        Explains why lines of code were written the way they are. Give it the commits that last
+        touched the lines (for example from `git blame` or `git log -L`). It finds the Jira issues
+        mentioned in the commit messages, the Confluence pages linked to them, and the decisions
+        recorded there, and returns them with links.
+      inputs:
+        commits:
+          title: Commits
+          type: string
+          required: true
+          description: One commit per line in the form "<hash> <commit message>". Up to 20 commits.
+        filePath:
+          title: File path
+          type: string
+          required: false
+          description: Path of the file the lines are in, relative to the repository root.
+        question:
+          title: Question
+          type: string
+          required: false
+          description: What the developer or agent wants to know, for example "can I remove this retry?".
+    - key: why-for-issue
+      name: Why for issue
+      function: whyForIssueAction
+      actionVerb: GET
+      description: Returns the decisions and their reasons recorded in a Jira issue, its linked issues and the Confluence pages linked to it.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key, for example SHOP-42.
+    - key: search-decisions
+      name: Search decisions
+      function: searchDecisionsAction
+      actionVerb: GET
+      description: Searches Jira and Confluence for recorded decisions about a topic and returns them, newest first, with sources.
+      inputs:
+        query:
+          title: Topic
+          type: string
+          required: true
+          description: A few keywords, for example "payment retry".
+        projectKey:
+          title: Jira project key
+          type: string
+          required: false
+          description: Limit the search to one Jira project.
+  jira:issuePanel:
+    - key: whyline-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: WhyLine
+      description: Decisions behind this issue and the code it changed.
+      icon: resource:main;icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: whyForCommitsAction
+      handler: index.whyForCommitsAction
+    - key: whyForIssueAction
+      handler: index.whyForIssueAction
+    - key: searchDecisionsAction
+      handler: index.searchDecisionsAction
+resources:
+  - key: main
+    path: static/app
+permissions:
+  scopes:
+    - read:jira-work
+    - read:page:confluence
+    - search:confluence
+  content:
+    styles:
+      - unsafe-inline
+app:
+  runtime:
+    name: nodejs22.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  id: ari:cloud:ecosystem::app/REPLACE-WITH-forge-register
