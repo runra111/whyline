@@ -10,7 +10,8 @@ modules:
   rovo:agent:
     - key: whyline-agent
       name: WhyLine
-      description: Explains why code, features and processes are the way they are, using the decisions recorded in Jira issues and Confluence pages.
+      description: Explains why code, features and processes are the way they are,
+        using the decisions recorded in Jira issues and Confluence pages.
       prompt: |
         You are WhyLine. You answer "why is it like this?" questions for a software team.
         The answers live in Jira issues (descriptions, comments, links) and Confluence pages
@@ -37,17 +38,14 @@ modules:
       name: Why for commits
       function: whyForCommitsAction
       actionVerb: GET
-      description: |
-        Explains why lines of code were written the way they are. Give it the commits that last
-        touched the lines (for example from `git blame` or `git log -L`). It finds the Jira issues
-        mentioned in the commit messages, the Confluence pages linked to them, and the decisions
-        recorded there, and returns them with links.
+      description: Explains why code is the way it is. Give it the commits that last touched the lines (from git blame). Returns the decisions recorded in the Jira issues and Confluence pages they mention, with links.
       inputs:
         commits:
           title: Commits
           type: string
           required: true
-          description: One commit per line in the form "<hash> <commit message>". Up to 20 commits.
+          description: One commit per line in the form "<hash> <commit message>". Up to 20
+            commits.
         filePath:
           title: File path
           type: string
@@ -57,12 +55,14 @@ modules:
           title: Question
           type: string
           required: false
-          description: What the developer or agent wants to know, for example "can I remove this retry?".
+          description: What the developer or agent wants to know, for example "can I
+            remove this retry?".
     - key: why-for-issue
       name: Why for issue
       function: whyForIssueAction
       actionVerb: GET
-      description: Returns the decisions and their reasons recorded in a Jira issue, its linked issues and the Confluence pages linked to it.
+      description: Returns the decisions and their reasons recorded in a Jira issue,
+        its linked issues and the Confluence pages linked to it.
       inputs:
         issueKey:
           title: Issue key
@@ -73,7 +73,8 @@ modules:
       name: Search decisions
       function: searchDecisionsAction
       actionVerb: GET
-      description: Searches Jira and Confluence for recorded decisions about a topic and returns them, newest first, with sources.
+      description: Searches Jira and Confluence for recorded decisions about a topic
+        and returns them, newest first, with sources.
       inputs:
         query:
           title: Topic
@@ -121,4 +122,6 @@ app:
       required: true
     confluence:
       required: false
-  id: ari:cloud:ecosystem::app/REPLACE-WITH-forge-register
+  # app.rovo (tag, description, keywords) becomes mandatory on 5 Jan 2027, but Forge CLI 14.2.0
+  # (the newest that runs on this machine's Node) rejects it. Add it after upgrading the CLI.
+  id: ari:cloud:ecosystem::app/f35e51e7-18bc-4c86-ac31-1a5d1b2446f6
