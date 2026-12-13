@@ -1,0 +1,405 @@
+/*
+ * WhyLine panel. Colours are Atlassian Design System tokens: inside Jira, view.theme.enable()
+ * defines --ds-* (light and dark); the fallbacks are the light-theme values.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--ds-surface, #ffffff);
+  color: var(--ds-text, #172b4d);
+  font-family: var(--ds-font-family-body, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, system-ui, 'Helvetica Neue', sans-serif);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+p {
+  margin: 0;
+}
+
+.wl {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 4px 2px 16px;
+}
+
+/* ---------- sections ---------- */
+
+.wl-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wl-heading {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ds-text-subtle, #44546f);
+}
+
+.wl-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--ds-background-neutral, #091e420f);
+  color: var(--ds-text, #172b4d);
+  font-weight: 400;
+  text-align: center;
+}
+
+/* ---------- links ---------- */
+
+.wl-link {
+  color: var(--ds-link, #0c66e4);
+  text-decoration: none;
+  border-radius: 3px;
+}
+
+.wl-link:hover {
+  text-decoration: underline;
+}
+
+.wl-link:active {
+  color: var(--ds-link-pressed, #0055cc);
+}
+
+.wl-link:focus-visible,
+.wl-button:focus-visible {
+  outline: 2px solid var(--ds-border-focused, #388bff);
+  outline-offset: 2px;
+}
+
+.wl-icon {
+  flex: none;
+  display: block;
+}
+
+/* ---------- decision cards ---------- */
+
+.wl-decisions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wl-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--ds-surface-raised, #ffffff);
+  box-shadow: var(--ds-shadow-raised, 0 1px 1px #091e4240, 0 0 1px #091e424f);
+}
+
+.wl-card__text {
+  color: var(--ds-text, #172b4d);
+}
+
+.wl-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.wl-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wl-meta {
+  color: var(--ds-text-subtlest, #626f86);
+}
+
+.wl-meta + .wl-meta::before {
+  content: '·';
+  margin-right: 4px;
+  margin-left: -8px;
+}
+
+.wl-card--possible {
+  background: var(--ds-surface, #ffffff);
+  box-shadow: inset 0 0 0 1px var(--ds-border, #091e4224);
+}
+
+.wl-card--possible .wl-card__text {
+  color: var(--ds-text-subtlest, #626f86);
+}
+
+.wl-card--possible .wl-source {
+  color: var(--ds-text-subtle, #44546f);
+}
+
+/* ---------- lozenges (Jira statuses, "possible decision") ---------- */
+
+.wl-lozenge {
+  flex: none;
+  display: inline-block;
+  max-width: 160px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--ds-background-neutral, #091e420f);
+  color: var(--ds-text-subtle, #44546f);
+}
+
+.wl-lozenge--success {
+  background: var(--ds-background-success, #dcfff1);
+  color: var(--ds-text-success, #216e4e);
+}
+
+.wl-lozenge--inprogress {
+  background: var(--ds-background-information, #e9f2ff);
+  color: var(--ds-text-information, #0055cc);
+}
+
+.wl-lozenge--removed {
+  background: var(--ds-background-danger, #ffeceb);
+  color: var(--ds-text-danger, #ae2e24);
+}
+
+.wl-lozenge--subtle {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ds-border, #091e4224);
+  color: var(--ds-text-subtlest, #626f86);
+}
+
+/* ---------- related issues and pages ---------- */
+
+.wl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--ds-border, #091e4224);
+}
+
+.wl-list > li + li {
+  border-top: 1px solid var(--ds-border, #091e4224);
+}
+
+.wl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+.wl-row__key {
+  flex: none;
+  font-weight: 500;
+}
+
+.wl-row__title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wl-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+}
+
+.wl-page__excerpt {
+  padding-left: 20px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ds-text-subtle, #44546f);
+}
+
+/* ---------- section messages (warning / error) ---------- */
+
+.wl-message {
+  display: flex;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 6px;
+}
+
+.wl-message--warning {
+  background: var(--ds-background-warning, #fff7d6);
+}
+
+.wl-message--warning .wl-message__icon {
+  color: var(--ds-icon-warning, #e56910);
+}
+
+.wl-message--error {
+  background: var(--ds-background-danger, #ffeceb);
+}
+
+.wl-message--error .wl-message__icon {
+  color: var(--ds-icon-danger, #c9372c);
+}
+
+.wl-message__icon {
+  flex: none;
+  padding-top: 2px;
+}
+
+.wl-message__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wl-message__title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.wl-message__body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.wl-button {
+  margin-top: 8px;
+  padding: 0 12px;
+  height: 32px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--ds-background-neutral, #091e420f);
+  color: var(--ds-text-subtle, #44546f);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.wl-button:hover {
+  background: var(--ds-background-neutral-hovered, #091e4224);
+}
+
+.wl-button:active {
+  background: var(--ds-background-neutral-pressed, #091e424f);
+}
+
+/* ---------- empty ---------- */
+
+.wl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 24px 16px;
+  text-align: center;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--ds-border, #091e4224);
+}
+
+.wl-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--ds-background-neutral, #091e420f);
+  color: var(--ds-icon-subtle, #626f86);
+}
+
+.wl-empty__title {
+  font-weight: 600;
+}
+
+.wl-empty__text {
+  max-width: 360px;
+  color: var(--ds-text-subtle, #44546f);
+}
+
+/* ---------- loading ---------- */
+
+.wl-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wl-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--ds-border, #091e4224);
+}
+
+.wl-skeleton {
+  height: 12px;
+  border-radius: 3px;
+  background: var(--ds-skeleton, #091e420f);
+  animation: wl-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.wl-skeleton--short {
+  width: 70%;
+}
+
+.wl-skeleton--meta {
+  width: 40%;
+  height: 10px;
+  margin-top: 4px;
+}
+
+.wl-skeleton-card:nth-child(3) .wl-skeleton {
+  animation-delay: 0.2s;
+}
+
+@keyframes wl-pulse {
+  to {
+    background: var(--ds-skeleton-subtle, #091e4208);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-skeleton {
+    animation: none;
+  }
+}
+
+.wl-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

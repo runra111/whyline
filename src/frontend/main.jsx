@@ -1,18 +1,15 @@
-// Jira issue panel (part B). Outside Jira (opened as a plain file or via a local server)
-// it falls back to demo/mock/why-report.json so the UI can be built without Forge.
-import mock from '../../demo/mock/why-report.json';
+// Jira issue panel (part B). Outside Jira (opened via a local server) it falls back to
+// demo/mock/why-report.json so the UI can be built without Forge; see data.js.
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App.jsx';
+import { enableTheme, loadReport } from './data.js';
+import './styles.css';
 
-async function loadReport() {
-  try {
-    const { invoke } = await import('@forge/bridge');
-    return await invoke('getIssueWhy', {});
-  } catch {
-    return mock;
-  }
-}
+enableTheme();
 
-// TODO(part B): replace this placeholder with the real panel described in docs/PART_B.md.
-loadReport().then((report) => {
-  document.getElementById('root').textContent =
-    `${report.decisions.length} decision(s), ${report.issues.length} issue(s), ${report.pages.length} page(s)`;
-});
+createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App load={loadReport} />
+  </React.StrictMode>,
+);
