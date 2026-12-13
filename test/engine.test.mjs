@@ -43,7 +43,11 @@ function fakeApi({ confluence = true } = {}) {
     },
     async confluence(path) {
       if (!confluence) throw new Error('Confluence not installed');
-      if (path.startsWith('/wiki/rest/api/search')) return { results: [] };
+      if (path.startsWith('/wiki/rest/api/search')) return { results: [{ content: { id: '555' } }, { content: { id: '556' } }] };
+      if (path.includes('/pages/555')) return { id: 555, title: 'Shop opening hours', _links: { webui: '/p/555' },
+        body: { storage: { value: '<p>The shop opens at 1 pm. We decided this because of SHOP-12.</p>' } } };
+      if (path.includes('/pages/556')) return { id: 556, title: 'Incident notes', _links: { webui: '/p/556' },
+        body: { storage: { value: '<p>Root cause in SHOP-42: bank timeouts.</p>' } } };
       return { id: 98311, title: 'ADR-007: Retry policy', _links: { webui: '/spaces/ENG/pages/98311' },
         version: { createdAt: '2026-11-02T16:40:00Z' },
         body: { storage: { value: '<h1>Decision</h1><p>Retry at most 3 times instead of 5, because the bank rate-limits us.</p>' } } };
@@ -59,7 +63,7 @@ test('text helpers', () => {
 test('collects issue, linked issue, linked page and decisions', async () => {
   const r = dedupe(await collectForKeys(fakeApi(), ['SHOP-42'], {}));
   assert.deepEqual(r.issues.map((i) => i.key), ['SHOP-42', 'SHOP-57']);
-  assert.equal(r.pages.length, 1);
+  assert.deepEqual(r.pages.map((p) => p.title), ['ADR-007: Retry policy', 'Incident notes']);
   assert.equal(r.pages[0].url, 'https://x.atlassian.net/wiki/spaces/ENG/pages/98311');
   assert.ok(r.decisions.some((d) => d.sourceType === 'jira-comment' && d.author === 'Dana Lee'));
   assert.ok(r.decisions.some((d) => d.sourceType === 'confluence' && /instead of 5/.test(d.text)));

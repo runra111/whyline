@@ -127,19 +127,25 @@ export async function collectForKeys(api, keys, query) {
     }
   }
 
-  // Pages that mention the requested keys, even without an explicit link.
+  await addPages(api, report, [...pageIds].slice(0, MAX_PAGES));
+
+  // Pages that mention the requested keys without an explicit link. Confluence search splits
+  // "SHOP-1" into "shop" and "1", so keep only pages whose text really contains the key.
+  const known = new Set(report.pages.map((p) => p.id));
+  const mentionIds = new Set();
   for (const key of keys.slice(0, 3)) {
     try {
-      for (const id of await searchPageIds(api, key, 3)) pageIds.add(id);
+      for (const id of await searchPageIds(api, key, 5)) if (!known.has(id)) mentionIds.add(id);
     } catch {
       // Confluence may not be installed; Jira results are still useful.
     }
   }
-  await addPages(api, report, [...pageIds].slice(0, MAX_PAGES));
+  const keyRe = new RegExp(`(?<![A-Za-z0-9-])(${keys.map((k) => k.replace(/[-]/g, '\\-')).join('|')})(?![0-9])`);
+  await addPages(api, report, [...mentionIds].slice(0, MAX_PAGES - report.pages.length), (page) => keyRe.test(page.text));
   return report;
 }
 
-async function addPages(api, report, ids) {
+async function addPages(api, report, ids, accept = () => true) {
   for (const id of ids) {
     let page;
     try {
@@ -148,7 +154,7 @@ async function addPages(api, report, ids) {
       report.warnings.push(`Could not read Confluence page ${id}: ${e.message}`);
       continue;
     }
-    if (!page) continue;
+    if (!page || !accept(page)) continue;
     report.pages.push({ id: page.id, title: page.title, url: page.url, excerpt: excerpt(page.text) });
     report.decisions.push(
       ...toDecisions(page.text, {
