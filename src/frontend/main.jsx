@@ -1,5 +1,6 @@
-// Jira issue panel (part B). Outside Jira (opened via a local server) it falls back to
-// demo/mock/why-report.json so the UI can be built without Forge; see data.js.
+// Jira issue panel (part B). Outside Jira (opened via a local server) it uses
+// demo/mock/why-report.json so the UI can be built without Forge. Inside Jira it always uses
+// real data and shows errors instead of silently falling back; see data.js.
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';

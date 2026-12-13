@@ -1,45 +1,80 @@
 import Resolver from '@forge/resolver';
+import api, { assumeTrustedRoute } from '@forge/api';
 import { extractIssueKeys, parseCommitLines } from './lib/keys.js';
-import { emptyReport, reportToText } from './lib/report.js';
+import { reportToText } from './lib/report.js';
+import { collectForKeys, searchTopic, dedupe } from './lib/engine.js';
 
 // ---------------------------------------------------------------------------
-// Engine (part A). The functions below are stubs: they return the shapes from
-// docs/API.md but do not call Jira or Confluence yet.
+// Network adapter for the engine: every call runs as the current user, so
+// WhyLine never shows anything the user could not open themselves.
 // ---------------------------------------------------------------------------
+let cachedBaseUrl;
 
-// TODO(part A): fetch issues, remote links to Confluence, comments; extract decisions.
-async function buildReportForKeys(keys, query) {
-  const report = emptyReport(query);
-  report.warnings.push(`Engine not implemented yet. Issue keys found: ${keys.join(', ') || 'none'}`);
-  return report;
+async function call(fetcher, path, options = {}) {
+  const res = await fetcher(assumeTrustedRoute(path), {
+    method: options.method || 'GET',
+    headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText || ''}`.trim());
+  return res.status === 204 ? null : res.json();
 }
 
+async function forgeApi() {
+  const user = api.asUser();
+  const jira = (path, options) => call(user.requestJira.bind(user), path, options);
+  if (!cachedBaseUrl) {
+    const info = await jira('/rest/api/3/serverInfo');
+    cachedBaseUrl = info.baseUrl;
+  }
+  return {
+    baseUrl: cachedBaseUrl,
+    jira,
+    confluence: (path, options) => call(user.requestConfluence.bind(user), path, options),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Engine entry points (return WhyReport, see docs/API.md)
+// ---------------------------------------------------------------------------
 export async function whyForCommits({ commits, filePath, question }) {
   const parsed = parseCommitLines(commits);
   const keys = [...new Set(parsed.flatMap((c) => extractIssueKeys(c.message)))];
-  return buildReportForKeys(keys, { type: 'commits', commits: parsed, filePath, question });
+  const query = { type: 'commits', commits: parsed, filePath, question };
+  if (!keys.length) {
+    return {
+      query, issues: [], pages: [], decisions: [],
+      warnings: ['None of these commit messages mention a Jira issue key, so there is no recorded decision to look up.'],
+    };
+  }
+  return dedupe(await collectForKeys(await forgeApi(), keys, query));
 }
 
 export async function whyForIssue({ issueKey }) {
-  return buildReportForKeys(extractIssueKeys(issueKey), { type: 'issue', issueKey });
+  const keys = extractIssueKeys(String(issueKey || '').toUpperCase());
+  return dedupe(await collectForKeys(await forgeApi(), keys, { type: 'issue', issueKey }));
 }
 
-// TODO(part A): JQL text search + CQL search, then the same decision extraction.
 export async function searchDecisions({ query, projectKey }) {
-  const report = emptyReport({ type: 'search', query, projectKey });
-  report.warnings.push('Search not implemented yet.');
-  return report;
+  return dedupe(await searchTopic(await forgeApi(), query, projectKey));
 }
 
 // ---------------------------------------------------------------------------
-// Rovo actions / MCP tools: inputs arrive in payload, the answer is text.
+// Rovo actions / MCP tools: inputs arrive in the payload, the answer is text.
 // ---------------------------------------------------------------------------
-export const whyForCommitsAction = async (payload) => reportToText(await whyForCommits(payload));
-export const whyForIssueAction = async (payload) => reportToText(await whyForIssue(payload));
-export const searchDecisionsAction = async (payload) => reportToText(await searchDecisions(payload));
+const asText = (fn) => async (payload) => {
+  try {
+    return reportToText(await fn(payload || {}));
+  } catch (e) {
+    return `WhyLine could not complete the lookup: ${e.message}`;
+  }
+};
+export const whyForCommitsAction = asText(whyForCommits);
+export const whyForIssueAction = asText(whyForIssue);
+export const searchDecisionsAction = asText(searchDecisions);
 
 // ---------------------------------------------------------------------------
-// UI resolver (used by the Jira issue panel, part B): returns JSON.
+// UI resolver (Jira issue panel, part B): returns JSON.
 // ---------------------------------------------------------------------------
 const resolver = new Resolver();
 resolver.define('getIssueWhy', ({ payload, context }) =>

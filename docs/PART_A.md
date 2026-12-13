@@ -1,5 +1,17 @@
 # Часть A — движок, MCP и Rovo-агент
 
+## Статус на 13 декабря
+- Приложение зарегистрировано, задеплоено (development) и установлено в Jira и Confluence на `one-atlas-wegs`.
+- Движок работает на живых данных: задача + комментарии + связанные задачи + страницы Confluence.
+- Проверено вживую: Rovo-агент WhyLine по `git blame`-вопросу про SHOP-1 отвечает решением,
+  причиной, автором, датой и ссылками на ADR-007 и комментарий; панель в задаче получает данные.
+- Тестовые данные: проект `SHOP` (SHOP-1, SHOP-2), пространство `ENG` (страница ADR-007).
+  Часть B дополняет их своими.
+- Внешний MCP включён в Atlassian Administration (Connected apps → whyline → Tools: Enabled).
+  Адрес `https://mcp.atlassian.com/forge/f35e51e7-18bc-4c86-ac31-1a5d1b2446f6` отвечает 401 с
+  OAuth-метаданными, то есть ждёт входа. `skills/whyline/SKILL.md` готов.
+- Не проверено: вызов инструментов из Claude после OAuth-согласия; видимость в Rovo Studio.
+
 Делают: Арнур + Claude. Файлы: `manifest.yml`, `src/index.js`, `src/lib/`, `skills/`, `test/`.
 
 ## Задачи по порядку

@@ -5,7 +5,7 @@
       "key": "SHOP-10",
       "summary": "Payment retries: cap at 3 with exponential backoff and idempotency keys",
       "status": "Done",
-      "url": "https://kuyanovarnur.atlassian.net/browse/SHOP-10",
+      "url": "https://one-atlas-wegs.atlassian.net/browse/SHOP-10",
       "assignee": "Dana Kim",
       "updated": "2026-12-03T10:12:00Z"
     },
@@ -13,7 +13,7 @@
       "key": "SHOP-9",
       "summary": "Incident: customers charged twice during Black Friday checkout",
       "status": "Done",
-      "url": "https://kuyanovarnur.atlassian.net/browse/SHOP-9",
+      "url": "https://one-atlas-wegs.atlassian.net/browse/SHOP-9",
       "assignee": "Marcus Reyes",
       "updated": "2026-11-30T16:40:00Z"
     },
@@ -21,7 +21,7 @@
       "key": "SHOP-8",
       "summary": "Retry failed PayCore requests (5 attempts, fixed delay)",
       "status": "Done",
-      "url": "https://kuyanovarnur.atlassian.net/browse/SHOP-8",
+      "url": "https://one-atlas-wegs.atlassian.net/browse/SHOP-8",
       "assignee": "Leo Novak",
       "updated": "2026-11-12T09:05:00Z"
     },
@@ -29,7 +29,7 @@
       "key": "SHOP-12",
       "summary": "Retry soft card declines (insufficient funds)",
       "status": "Won't do",
-      "url": "https://kuyanovarnur.atlassian.net/browse/SHOP-12",
+      "url": "https://one-atlas-wegs.atlassian.net/browse/SHOP-12",
       "assignee": "Leo Novak",
       "updated": "2026-12-08T14:22:00Z"
     },
@@ -37,7 +37,7 @@
       "key": "SHOP-13",
       "summary": "Never retry card declines, only network errors, 429 and 5xx",
       "status": "In Progress",
-      "url": "https://kuyanovarnur.atlassian.net/browse/SHOP-13",
+      "url": "https://one-atlas-wegs.atlassian.net/browse/SHOP-13",
       "assignee": "Dana Kim",
       "updated": "2026-12-11T11:30:00Z"
     }
@@ -46,13 +46,13 @@
     {
       "id": "65601",
       "title": "ADR-007: Payment retry policy",
-      "url": "https://kuyanovarnur.atlassian.net/wiki/spaces/ENG/pages/65601",
+      "url": "https://one-atlas-wegs.atlassian.net/wiki/spaces/ENG/pages/65601",
       "excerpt": "We retry PayCore charges at most 3 times with exponential backoff (200/400/800 ms + jitter), always with the same idempotency key."
     },
     {
       "id": "65544",
       "title": "Incident review: duplicate charges on 2026-11-28",
-      "url": "https://kuyanovarnur.atlassian.net/wiki/spaces/ENG/pages/65544",
+      "url": "https://one-atlas-wegs.atlassian.net/wiki/spaces/ENG/pages/65544",
       "excerpt": "17 orders were charged twice: a request timed out on our side but succeeded at PayCore, and the retry created a second charge."
     }
   ],
@@ -61,7 +61,7 @@
       "text": "Cap payment retries at 3 with exponential backoff (200/400/800 ms), because the checkout page times out after 3 s and our logs show that 99.6% of transient PayCore errors recover by the third attempt.",
       "sourceType": "confluence",
       "sourceTitle": "ADR-007: Payment retry policy",
-      "sourceUrl": "https://kuyanovarnur.atlassian.net/wiki/spaces/ENG/pages/65601",
+      "sourceUrl": "https://one-atlas-wegs.atlassian.net/wiki/spaces/ENG/pages/65601",
       "author": "Dana Kim",
       "date": "2026-12-02T15:00:00Z",
       "confidence": 0.93
@@ -70,7 +70,7 @@
       "text": "Every retry must reuse the order's idempotency key, so a request that timed out on our side but succeeded at PayCore can never create a second charge.",
       "sourceType": "jira-comment",
       "sourceTitle": "SHOP-10 comment",
-      "sourceUrl": "https://kuyanovarnur.atlassian.net/browse/SHOP-10?focusedCommentId=10231",
+      "sourceUrl": "https://one-atlas-wegs.atlassian.net/browse/SHOP-10?focusedCommentId=10231",
       "author": "Marcus Reyes",
       "date": "2026-12-01T09:47:00Z",
       "confidence": 0.86
@@ -79,7 +79,7 @@
       "text": "Do not retry card declines at all, only network errors, 429 and 5xx: card networks flag repeated attempts on a declined card.",
       "sourceType": "jira-description",
       "sourceTitle": "SHOP-13 description",
-      "sourceUrl": "https://kuyanovarnur.atlassian.net/browse/SHOP-13",
+      "sourceUrl": "https://one-atlas-wegs.atlassian.net/browse/SHOP-13",
       "author": "Dana Kim",
       "date": "2026-12-10T08:15:00Z",
       "confidence": 0.81
@@ -88,7 +88,7 @@
       "text": "Maybe we should also retry 'insufficient funds' declines once after a minute, some customers top up their card right away.",
       "sourceType": "jira-comment",
       "sourceTitle": "SHOP-12 comment",
-      "sourceUrl": "https://kuyanovarnur.atlassian.net/browse/SHOP-12?focusedCommentId=10302",
+      "sourceUrl": "https://one-atlas-wegs.atlassian.net/browse/SHOP-12?focusedCommentId=10302",
       "author": "Leo Novak",
       "date": "2026-12-05T13:02:00Z",
       "confidence": 0.38
@@ -97,7 +97,7 @@
       "text": "Retry failed PayCore requests 5 times with a fixed 1 s delay to survive provider hiccups during Black Friday.",
       "sourceType": "jira-description",
       "sourceTitle": "SHOP-8 description",
-      "sourceUrl": "https://kuyanovarnur.atlassian.net/browse/SHOP-8",
+      "sourceUrl": "https://one-atlas-wegs.atlassian.net/browse/SHOP-8",
       "author": "Leo Novak",
       "date": "2026-11-10T10:00:00Z",
       "confidence": 0.74

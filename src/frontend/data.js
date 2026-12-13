@@ -1,6 +1,7 @@
 // Where the panel gets its WhyReport from.
 // Inside Jira (Forge iframe) → the resolver via invoke('getIssueWhy').
-// Anywhere else (npm run dev, npx serve) → demo/mock/why-report.json.
+// Anywhere else (a local server such as `npx serve static/app`) → demo/mock/why-report.json.
+// Inside Jira it never falls back to the mock: errors are shown as errors.
 //
 // Mock mode reads ?state= from the URL to show every state without a backend:
 //   ?state=loading   spinner forever
@@ -9,24 +10,30 @@
 //   ?state=clean     decisions, but no warnings
 import mockReport from '../../demo/mock/why-report.json';
 
-export const isInForge = () => typeof window !== 'undefined' && Boolean(window.__bridge);
-
-let bridgePromise;
-const bridge = () => (bridgePromise ??= import('@forge/bridge'));
+// @forge/bridge throws while loading outside a Forge iframe, so it is imported lazily,
+// and view.getContext() (which also throws outside Forge) decides whether we are in Jira.
+let forgePromise;
+const forgeBridge = () =>
+  (forgePromise ??= (async () => {
+    try {
+      const bridge = await import('@forge/bridge');
+      await bridge.view.getContext();
+      return bridge;
+    } catch {
+      return null;
+    }
+  })());
 
 export async function loadReport() {
-  if (isInForge()) {
-    const { invoke } = await bridge();
-    return invoke('getIssueWhy', {});
-  }
+  const bridge = await forgeBridge();
+  if (bridge) return bridge.invoke('getIssueWhy', {});
   return loadMock(new URLSearchParams(window.location.search).get('state'));
 }
 
 export async function enableTheme() {
-  if (!isInForge()) return;
+  const bridge = await forgeBridge();
   try {
-    const { view } = await bridge();
-    await view.theme.enable();
+    await bridge?.view.theme.enable();
   } catch {
     // older bridge or no theming: the CSS fallbacks are the light theme
   }
@@ -34,10 +41,8 @@ export async function enableTheme() {
 
 // Links must leave the Forge iframe through the router, otherwise they open inside the panel.
 export async function openLink(url) {
-  if (isInForge()) {
-    const { router } = await bridge();
-    return router.open(url);
-  }
+  const bridge = await forgeBridge();
+  if (bridge) return bridge.router.open(url);
   window.open(url, '_blank', 'noopener');
 }
 
