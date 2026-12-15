@@ -12,8 +12,9 @@ const MAX_PAGES = 6;
 const pageIdFromUrl = (url) => (String(url).match(/\/pages\/(\d+)/) || String(url).match(/pageId=(\d+)/) || [])[1];
 
 function toDecisions(text, source) {
-  return findDecisionSentences(text).map(({ text: t, score }) => ({
+  return findDecisionSentences(text).map(({ text: t, score, context }) => ({
     text: t,
+    ...(context && { context }),
     ...source,
     confidence: Math.min(0.95, 0.35 + 0.2 * score),
   }));
@@ -43,6 +44,7 @@ function issueSummary(api, issue) {
     key: issue.key,
     summary: f.summary || '',
     status: f.status?.name || '',
+    statusCategory: f.status?.statusCategory?.key,
     url: `${api.baseUrl}/browse/${issue.key}`,
     assignee: f.assignee?.displayName,
     updated: f.updated,

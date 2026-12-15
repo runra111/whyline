@@ -55,15 +55,30 @@ export function findReplacements(text) {
   );
 }
 
-// Returns [{ text, score }] for sentences with at least one marker, best first.
+// What was written right after a decision usually holds its reason: "Never retry a declined card.
+// Card networks limit repeated attempts." Takes up to two sentences and stops at the next decision,
+// a heading or a signature.
+function contextAfter(sentences, i, max = 2) {
+  const context = [];
+  for (const s of sentences.slice(i + 1, i + 1 + max)) {
+    if (s.score >= 1 || /^[—–-]/.test(s.text) || !/[.!?]$/.test(s.text)) break;
+    context.push(s.text);
+  }
+  return context.join(' ');
+}
+
+// Returns [{ text, score, context }] for sentences with at least one marker, best first.
 export function findDecisionSentences(text, max = 5) {
   const lines = splitLines(text);
-  return lines
-    .flatMap((line, i) => {
-      // The paragraph right under a "Decision" heading is a decision even without marker words.
-      const bonus = i > 0 && DECISION_HEADING_RE.test(lines[i - 1]) ? 1 : 0;
-      return splitLine(line).map((text) => ({ text, score: scoreSentence(text) + bonus }));
-    })
+  const sentences = lines.flatMap((line, i) => {
+    // The paragraph right under a "Decision" heading is a decision even without marker words.
+    const bonus = i > 0 && DECISION_HEADING_RE.test(lines[i - 1]) ? 1 : 0;
+    // A short line such as "Context" is dropped by splitLine, but it still ends the paragraph above.
+    const parts = splitLine(line);
+    return (parts.length ? parts : [line]).map((text) => ({ text, score: parts.length ? scoreSentence(text) + bonus : 0 }));
+  });
+  return sentences
+    .map((s, i) => ({ ...s, context: contextAfter(sentences, i) }))
     .filter((s) => s.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, max);

@@ -30,7 +30,8 @@ type WhyReport = {
 type Issue = {
   key: string;              // "SHOP-42"
   summary: string;
-  status: string;           // "Done", "In Progress", "Won't do" ...
+  status: string;           // "Done", "In Progress", "Won't do" ... на языке пользователя Jira
+  statusCategory?: string;  // "new" | "indeterminate" | "done", от языка не зависит
   url: string;
   assignee?: string;
   updated?: string;         // ISO 8601
@@ -45,6 +46,7 @@ type Page = {
 
 type Decision = {
   text: string;             // само решение с причиной, одно-два предложения
+  context?: string;         // 1–2 предложения сразу после решения, обычно причина
   sourceType: 'jira-description' | 'jira-comment' | 'confluence';
   sourceTitle: string;      // "SHOP-57 comment", "ADR-007: ..."
   sourceUrl: string;
