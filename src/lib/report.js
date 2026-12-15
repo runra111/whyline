@@ -17,6 +17,7 @@ export function reportToText(report) {
   }
   for (const d of sortDecisions(report.decisions)) {
     lines.push(`- ${d.confidence < 0.5 ? '(possible, not confirmed) ' : ''}${d.text}`);
+    if (d.context) lines.push(`  written right after it: ${d.context}`);
     lines.push(`  source: ${d.sourceTitle} (${d.sourceUrl})${d.author ? `, by ${d.author}` : ''}${d.date ? `, ${d.date.slice(0, 10)}` : ''}`);
   }
   if (report.issues.length) {

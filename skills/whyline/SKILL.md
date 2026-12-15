@@ -48,20 +48,22 @@ Skip it for code you just wrote in this session, typos, formatting and new code.
 
 ## Example
 
-User: "Remove the retry loop in `src/payment.js`, it slows checkout down."
+User: "Raise `MAX_RETRIES` to 5 in `src/payments/paycore.js`, checkout fails too often."
 
 ```bash
-git log -L 12,20:src/payment.js --no-patch --format="%h %s"
-# 9f3c2ab SHOP-1 retry bank payment calls up to 3 times
+git log -L 4,4:src/payments/paycore.js --no-patch --format="%h %s"
+# 7d41e0c SHOP-10 Cap payment retries at 3 (ADR-007)
+# b82f5a9 SHOP-8 Retry PayCore requests 5 times with 1s delay
 ```
 
-Call `why-for-commits` with `commits: "9f3c2ab SHOP-1 retry bank payment calls up to 3 times"`,
-`filePath: "src/payment.js"`, `question: "Can I remove this retry loop?"`.
+Call `why-for-commits` with both lines as `commits`, `filePath: "src/payments/paycore.js"` and
+`question: "Can I raise MAX_RETRIES from 3 to 5?"`.
 
-WhyLine returns ADR-007: *at most 3 retries, because the bank API recovers within a second and
-a 4th retry creates duplicate charges*, plus a comment on SHOP-2 where removing the retry was
-already rejected. Answer: "I would not remove it: ADR-007 (link) keeps 3 retries because without
-them 4% of evening payments failed. Do you still want to change it?"
+WhyLine returns the decision in SHOP-10 and ADR-007 (*at most 3 retries with exponential backoff
+and one idempotency key per order*) and warns that it replaced the 5 retries from SHOP-8.
+Answer: "I would not raise it. The team already had 5 retries (SHOP-8) and replaced them with 3 in
+SHOP-10 and ADR-007 (links): the checkout page gives up after 3 s, and 99.6% of transient errors
+succeed by the third attempt. Do you still want to change it?"
 
 ## Setup
 

@@ -24,11 +24,13 @@ modules:
         - Answer in this order: the decision, the reason, who decided and when, the sources.
         - If the tools return no decision, say so plainly and suggest who to ask (the issue assignee
           or the page author), instead of inventing a reason.
+        - Give a reason only if the tool result states it. If it does not, say that the reason is
+          not recorded.
         - Warn when a newer decision overrides an older one.
       conversationStarters:
         - Why do we retry payments exactly 3 times?
         - Why was this code changed in SHOP-10?
-        - What did we decide about caching on the product page?
+        - Should we retry a card that was declined?
       actions:
         - why-for-commits
         - why-for-issue

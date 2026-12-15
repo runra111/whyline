@@ -14,7 +14,7 @@ export function IssueList({ issues }) {
           <span className="wl-row__title" title={issue.summary}>
             {issue.summary}
           </span>
-          <span className={`wl-lozenge wl-lozenge--${statusAppearance(issue.status)}`}>{issue.status}</span>
+          <span className={`wl-lozenge wl-lozenge--${statusAppearance(issue.status, issue.statusCategory)}`}>{issue.status}</span>
         </li>
       ))}
     </ul>

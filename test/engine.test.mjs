@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { collectForKeys, searchTopic, dedupe } from '../src/lib/engine.js';
+import { statusAppearance } from '../src/frontend/format.js';
 import { adfToText, storageToText } from '../src/lib/text.js';
 
 const adf = (text) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
@@ -11,7 +12,7 @@ function fakeApi({ confluence = true } = {}) {
       key: 'SHOP-42',
       fields: {
         summary: 'Payments fail during evening peak',
-        status: { name: 'Done' },
+        status: { name: 'Готово', statusCategory: { key: 'done' } },
         assignee: { displayName: 'Dana Lee' },
         updated: '2026-11-03T10:15:00Z',
         description: adf('Bank API times out at 19:00-22:00.'),
@@ -67,6 +68,16 @@ test('collects issue, linked issue, linked page and decisions', async () => {
   assert.equal(r.pages[0].url, 'https://x.atlassian.net/wiki/spaces/ENG/pages/98311');
   assert.ok(r.decisions.some((d) => d.sourceType === 'jira-comment' && d.author === 'Dana Lee'));
   assert.ok(r.decisions.some((d) => d.sourceType === 'confluence' && /instead of 5/.test(d.text)));
+});
+
+test('status colour does not depend on the Jira language', async () => {
+  const r = await collectForKeys(fakeApi(), ['SHOP-42'], {});
+  assert.equal(r.issues[0].statusCategory, 'done');
+  assert.equal(statusAppearance(r.issues[0].status, r.issues[0].statusCategory), 'success');
+  assert.equal(statusAppearance('В работе', 'indeterminate'), 'inprogress');
+  assert.equal(statusAppearance('Бэклог', 'new'), 'default');
+  assert.equal(statusAppearance("Won't do", 'done'), 'removed');
+  assert.equal(statusAppearance('Done'), 'success');
 });
 
 test('works without Confluence and reports unreadable issues', async () => {

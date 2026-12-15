@@ -36,6 +36,16 @@ test('tells recorded decisions from ideas and open questions', () => {
   assert.equal(score('Open question, no decision yet.'), 0);
 });
 
+test('keeps the reason written after the decision', () => {
+  const [d] = findDecisionSentences(
+    'Decision: never retry a card decline automatically.\nCard networks limit repeated attempts.\n— Dana Kim, tech lead'
+  );
+  assert.equal(d.context, 'Card networks limit repeated attempts.');
+  const report = { ...emptyReport({}), decisions: [{ ...d, confidence: 0.8, sourceTitle: 't', sourceUrl: 'u' }] };
+  assert.match(reportToText(report), /written right after it: Card networks limit/);
+  assert.equal(findDecisionSentences('We decided to keep it.\nOwner\nThe shop opens at nine.')[0].context, '');
+});
+
 test('keeps headings out of the decision text', () => {
   const found = findDecisionSentences('Decision\nRetry payment calls at most 3 times.\nConsequences\nDo not remove the retry.');
   assert.deepEqual(found.map((s) => s.text).sort(), ['Do not remove the retry.', 'Retry payment calls at most 3 times.']);
