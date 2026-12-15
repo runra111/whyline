@@ -10,7 +10,10 @@
 - Внешний MCP включён в Atlassian Administration (Connected apps → whyline → Tools: Enabled).
   Адрес `https://mcp.atlassian.com/forge/f35e51e7-18bc-4c86-ac31-1a5d1b2446f6` отвечает 401 с
   OAuth-метаданными, то есть ждёт входа. `skills/whyline/SKILL.md` готов.
-- Не проверено: вызов инструментов из Claude после OAuth-согласия; видимость в Rovo Studio.
+- Проверен вызов из Claude через внешний MCP: `why-for-commits`, `why-for-issue` и `search-decisions`
+  возвращают решения, причины и ссылки на демо-данные.
+- Production-версия 2.0.0 выложена 16 декабря, но на сайт ещё не ставилась. Не проверено: ссылка для
+  установки, видимость в Rovo Studio.
 
 Делают: Арнур + Claude. Файлы: `manifest.yml`, `src/index.js`, `src/lib/`, `skills/`, `test/`.
 
