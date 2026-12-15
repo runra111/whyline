@@ -27,7 +27,7 @@ modules:
         - Warn when a newer decision overrides an older one.
       conversationStarters:
         - Why do we retry payments exactly 3 times?
-        - Why was this code changed in SHOP-42?
+        - Why was this code changed in SHOP-10?
         - What did we decide about caching on the product page?
       actions:
         - why-for-commits

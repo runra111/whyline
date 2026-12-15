@@ -2,13 +2,12 @@
 //   api.jira(path, options?)       -> parsed JSON (Jira REST, as the user)
 //   api.confluence(path, options?) -> parsed JSON or null when Confluence is not available
 //   api.baseUrl                    -> "https://<site>.atlassian.net"
-import { findDecisionSentences } from './decisions.js';
+import { findDecisionSentences, findReplacements } from './decisions.js';
 import { adfToText, storageToText, excerpt } from './text.js';
 import { emptyReport } from './report.js';
 
 const MAX_ISSUES = 8;
 const MAX_PAGES = 6;
-const SUPERSEDE_RE = /\b(supersede[sd]?|overrides?|no longer|revert(ed)? the decision|replaces? the decision)\b|(отменяет|больше не|заменяет решение)/i;
 
 const pageIdFromUrl = (url) => (String(url).match(/\/pages\/(\d+)/) || String(url).match(/pageId=(\d+)/) || [])[1];
 
@@ -19,6 +18,9 @@ function toDecisions(text, source) {
     confidence: Math.min(0.95, 0.35 + 0.2 * score),
   }));
 }
+
+// Quotes the sentence, so the reader can judge which decision was replaced by which.
+const replacementWarnings = (text, where) => findReplacements(text).map((s) => `${where}: "${s}"`);
 
 async function loadIssue(api, key) {
   const fields = 'summary,status,assignee,updated,description,issuelinks';
@@ -99,6 +101,7 @@ export async function collectForKeys(api, keys, query) {
         date: summary.updated,
       })
     );
+    report.warnings.push(...replacementWarnings(description, issue.key));
     for (const c of comments) {
       const body = adfToText(c.body);
       const source = {
@@ -109,9 +112,7 @@ export async function collectForKeys(api, keys, query) {
         date: c.created,
       };
       report.decisions.push(...toDecisions(body, source));
-      if (SUPERSEDE_RE.test(body)) {
-        report.warnings.push(`${issue.key}: a comment by ${source.author || 'someone'} says an earlier decision was replaced. Check it before relying on older decisions.`);
-      }
+      report.warnings.push(...replacementWarnings(body, `${issue.key}, comment${source.author ? ` by ${source.author}` : ''}`));
       for (const url of body.match(/https?:\/\/\S+/g) || []) {
         const id = pageIdFromUrl(url);
         if (id) pageIds.add(id);
@@ -164,6 +165,7 @@ async function addPages(api, report, ids, accept = () => true) {
         date: page.date,
       })
     );
+    report.warnings.push(...replacementWarnings(page.text, page.title));
   }
 }
 

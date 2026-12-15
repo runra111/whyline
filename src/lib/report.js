@@ -16,7 +16,7 @@ export function reportToText(report) {
     lines.push('No recorded decision was found for this.');
   }
   for (const d of sortDecisions(report.decisions)) {
-    lines.push(`- ${d.text}`);
+    lines.push(`- ${d.confidence < 0.5 ? '(possible, not confirmed) ' : ''}${d.text}`);
     lines.push(`  source: ${d.sourceTitle} (${d.sourceUrl})${d.author ? `, by ${d.author}` : ''}${d.date ? `, ${d.date.slice(0, 10)}` : ''}`);
   }
   if (report.issues.length) {
