@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractIssueKeys, parseCommitLines } from '../src/lib/keys.js';
-import { findDecisionSentences } from '../src/lib/decisions.js';
+import { findDecisionSentences, findReplacements } from '../src/lib/decisions.js';
 import { reportToText, emptyReport } from '../src/lib/report.js';
 
 test('extracts issue keys and skips look-alikes', () => {
@@ -25,6 +25,33 @@ test('finds decision sentences in English and Russian', () => {
   assert.equal(found.length, 2);
   assert.ok(found.some((s) => s.startsWith('We decided')));
   assert.ok(found.some((s) => s.startsWith('Решили')));
+});
+
+test('tells recorded decisions from ideas and open questions', () => {
+  const score = (t) => findDecisionSentences(t)[0]?.score ?? 0;
+  assert.ok(score('Decision: at most 3 retries with exponential backoff.') >= 1);
+  assert.ok(score('Until then MAX_RETRIES = 3 stays as is.') >= 1);
+  const idea = score('Maybe we should also retry "insufficient funds" declines once after a minute?');
+  assert.ok(idea > 0 && idea < 0.75);
+  assert.equal(score('Open question, no decision yet.'), 0);
+});
+
+test('keeps headings out of the decision text', () => {
+  const found = findDecisionSentences('Decision\nRetry payment calls at most 3 times.\nConsequences\nDo not remove the retry.');
+  assert.deepEqual(found.map((s) => s.text).sort(), ['Do not remove the retry.', 'Retry payment calls at most 3 times.']);
+});
+
+test('finds replaced decisions without false alarms', () => {
+  assert.equal(findReplacements('Replaces the policy from SHOP-8. Details in ADR-007.').length, 1);
+  assert.equal(findReplacements('Cancels the idea from SHOP-12.').length, 1);
+  assert.equal(findReplacements('This policy is no longer valid.').length, 1);
+  assert.equal(findReplacements('A timeout can no longer turn into a double charge.').length, 0);
+  assert.equal(findReplacements('We replaced the checkout button.').length, 0);
+});
+
+test('report text marks possible decisions', () => {
+  const report = { ...emptyReport({}), decisions: [{ text: 'Maybe retry', confidence: 0.4, sourceTitle: 't', sourceUrl: 'u' }] };
+  assert.match(reportToText(report), /possible, not confirmed/);
 });
 
 test('report text says when nothing was found', () => {
