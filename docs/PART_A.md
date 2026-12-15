@@ -1,7 +1,7 @@
 # Часть A — движок, MCP и Rovo-агент
 
 ## Статус на 16 декабря
-- Приложение зарегистрировано, задеплоено (development) и установлено в Jira и Confluence на `one-atlas-wegs`.
+- Приложение зарегистрировано. На `one-atlas-wegs` (Jira и Confluence) стоит только production 2.0.0, версия development оттуда удалена 16.12.2026.
 - Движок работает на живых данных: задача + комментарии + связанные задачи + страницы Confluence.
 - Демо-данные из `demo/STORY.md` на сайте: проект `SHOP` (SHOP-1…15), пространство `ENG` (5 страниц).
 - Проверено вживую: панель в SHOP-10; Rovo-агент отвечает со ссылками на вопросы «почему 3 повтора»,
@@ -14,7 +14,9 @@
   возвращают решения, причины и ссылки на демо-данные.
 - Production-версия 2.0.0 стоит на `kuyanovarnur` (Jira и Confluence). Панель по инструкции из README
   проверена на задачах KAN-4 и KAN-5. Ссылка для установки включена («Sharing with anyone»).
-- Не проверено: сама ссылка из чужого аккаунта, MCP и Rovo-агент в production, видимость в Rovo Studio.
+- На `one-atlas-wegs` в production проверены панель, Rovo-агент и все три MCP-инструмента из Claude.
+- Чтобы снова смотреть там development: `forge install -e development -s one-atlas-wegs.atlassian.net -p jira` (и `-p confluence`). Перед съёмкой видео удалить.
+- Не проверено: сама ссылка из чужого аккаунта, видимость в Rovo Studio.
 
 Делают: Арнур + Claude. Файлы: `manifest.yml`, `src/index.js`, `src/lib/`, `skills/`, `test/`.
 
