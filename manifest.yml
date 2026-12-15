@@ -1,4 +1,3 @@
-# DRAFT: not yet checked with `forge lint`. app.id is filled in by `forge register`.
 modules:
   rovo:mcp:
     - key: whyline-mcp
