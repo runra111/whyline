@@ -12,8 +12,9 @@
   OAuth-метаданными, то есть ждёт входа. `skills/whyline/SKILL.md` готов.
 - Проверен вызов из Claude через внешний MCP: `why-for-commits`, `why-for-issue` и `search-decisions`
   возвращают решения, причины и ссылки на демо-данные.
-- Production-версия 2.0.0 выложена 16 декабря, но на сайт ещё не ставилась. Не проверено: ссылка для
-  установки, видимость в Rovo Studio.
+- Production-версия 2.0.0 стоит на `kuyanovarnur` (Jira и Confluence). Панель по инструкции из README
+  проверена на задачах KAN-4 и KAN-5. Ссылка для установки включена («Sharing with anyone»).
+- Не проверено: сама ссылка из чужого аккаунта, MCP и Rovo-агент в production, видимость в Rovo Studio.
 
 Делают: Арнур + Claude. Файлы: `manifest.yml`, `src/index.js`, `src/lib/`, `skills/`, `test/`.
 

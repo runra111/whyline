@@ -36,11 +36,11 @@ WhyLine into **Jira**. If the site has Confluence, connect it too when you are o
 | `SHOP-1` | Retry failed payments | Decision: retry failed payment requests up to 5 times with a fixed 1 s delay. |
 | `SHOP-2` | Cap payment retries at 3 | Replaces the policy from SHOP-1.<br>Decision: retry a failed payment at most 3 times, always with the same idempotency key.<br>The checkout page gives up after 3 seconds, and 99.6% of errors are gone by the third attempt. |
 
-Then link them: in `SHOP-2` choose **+** → *Linked work item* → `SHOP-1`.
+Then link `SHOP-2` to `SHOP-1` (any link type, for example *relates to*).
 
-**3. See the panel.** Open `SHOP-2`, click the **apps** button (next to **+** under the title) and
-choose **WhyLine**. The panel shows both decisions, newest first, and a yellow banner saying that
-`SHOP-2` replaced the policy from `SHOP-1`. Jira asks you to allow access the first time.
+**3. See the panel.** Open `SHOP-2`, click the **apps** button (next to the **+** button by the title) and
+choose **WhyLine**. The panel shows both decisions and a yellow banner saying that `SHOP-2` replaced
+the policy from `SHOP-1`. If Jira asks you to allow access, accept it.
 
 **4. Ask the Rovo agent.** Open Rovo chat, switch to the **WhyLine** agent and ask:
 
