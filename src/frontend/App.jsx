@@ -46,7 +46,9 @@ export default function App({ load }) {
 }
 
 function Report({ report }) {
-  const { decisions, issues, pages, warnings } = report;
+  const { decisions, pages, warnings } = report;
+  // The issue the panel is open on is already on screen; list only the others.
+  const issues = report.issues.filter((issue) => issue.key !== report.query.issueKey);
 
   return (
     <>

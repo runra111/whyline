@@ -12,7 +12,7 @@ const sourceLabel = {
 };
 
 export function DecisionCard({ decision }) {
-  const { text, sourceType, sourceTitle, sourceUrl, author, date, confidence } = decision;
+  const { text, context, sourceType, sourceTitle, sourceUrl, author, date, confidence } = decision;
   const possible = typeof confidence === 'number' && confidence < LOW_CONFIDENCE;
   const Icon = sourceIcon[sourceType] ?? PageIcon;
 
@@ -24,6 +24,11 @@ export function DecisionCard({ decision }) {
         </span>
       )}
       <p className="wl-card__text">{text}</p>
+      {context && (
+        <p className="wl-card__context">
+          <span className="wl-card__label">Context</span> {context}
+        </p>
+      )}
       <footer className="wl-card__meta">
         <Link href={sourceUrl} className="wl-link wl-source" title={sourceLabel[sourceType]}>
           <Icon />

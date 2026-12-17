@@ -113,6 +113,18 @@ p {
   color: var(--ds-text, #172b4d);
 }
 
+/* What was written right after the decision: usually its reason. */
+.wl-card__context {
+  padding-left: 8px;
+  border-left: 2px solid var(--ds-border, #091e4224);
+  color: var(--ds-text-subtle, #44546f);
+}
+
+.wl-card__label {
+  font-weight: 600;
+  color: var(--ds-text-subtle, #44546f);
+}
+
 .wl-card__meta {
   display: flex;
   flex-wrap: wrap;
@@ -343,6 +355,12 @@ p {
 .wl-empty__text {
   max-width: 360px;
   color: var(--ds-text-subtle, #44546f);
+}
+
+.wl-empty__hint {
+  max-width: 360px;
+  margin-top: 4px;
+  color: var(--ds-text-subtlest, #626f86);
 }
 
 /* ---------- loading ---------- */

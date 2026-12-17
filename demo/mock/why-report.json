@@ -82,7 +82,8 @@
       "sourceUrl": "https://one-atlas-wegs.atlassian.net/browse/SHOP-13",
       "author": "Dana Kim",
       "date": "2026-12-10T08:15:00Z",
-      "confidence": 0.81
+      "confidence": 0.81,
+      "context": "Card networks limit repeated attempts on a declined card, and PayCore may flag merchants that retry declines automatically."
     },
     {
       "text": "Maybe we should also retry 'insufficient funds' declines once after a minute, some customers top up their card right away.",

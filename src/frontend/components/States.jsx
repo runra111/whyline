@@ -41,14 +41,19 @@ export function EmptyState({ assignee }) {
       </span>
       <p className="wl-empty__title">No decisions found</p>
       <p className="wl-empty__text">
-        Nothing in the linked issues or Confluence pages explains this yet.{' '}
+        WhyLine read this issue, its comments, linked issues and their Confluence pages, and none of
+        them records a decision yet.{' '}
         {assignee ? (
           <>
-            Ask <strong>{assignee}</strong>, and consider writing the answer down in a comment.
+            Ask <strong>{assignee}</strong>, and write the answer down.
           </>
         ) : (
-          'Ask the issue assignee, and consider writing the answer down in a comment.'
+          'Ask the issue assignee, and write the answer down.'
         )}
+      </p>
+      <p className="wl-empty__hint">
+        Start a sentence with <q>Decision:</q> or <q>We decided</q> in the description or a comment, and
+        it shows up here.
       </p>
     </div>
   );
