@@ -41,6 +41,10 @@ Skip it for code you just wrote in this session, typos, formatting and new code.
    - **A decision applies** → follow it. If the user's request would break it, stop and tell
      them which decision, why it was made, who made it and the link. Let them decide.
    - **A newer decision replaced an older one** (the result warns you) → follow the newer one.
+   - **Something else was tried before** (a replaced decision, an incident or a hotfix in the result) →
+     also tell the user in one or two sentences what it was, what happened and where it is recorded.
+     This matters most when their request brings the old value back. Say that one thing caused another
+     only if a source says so.
    - **Nothing found** → say so in one line and continue carefully. Do not invent a reason.
 
 4. When you finish a change that alters a recorded decision, suggest that the user updates the
