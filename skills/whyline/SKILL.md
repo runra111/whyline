@@ -48,22 +48,22 @@ Skip it for code you just wrote in this session, typos, formatting and new code.
 
 ## Example
 
-User: "Raise `MAX_RETRIES` to 5 in `src/payments/paycore.js`, checkout fails too often."
+User: "Why do we log people out after 15 minutes? Make it 8 hours in `src/auth/session.js`."
 
 ```bash
-git log -L 4,4:src/payments/paycore.js --no-patch --format="%h %s"
-# 7d41e0c SHOP-10 Cap payment retries at 3 (ADR-007)
-# b82f5a9 SHOP-8 Retry PayCore requests 5 times with 1s delay
+git log -L 6,6:src/auth/session.js --no-patch --format="%h %s"
+# 5c20d1f OPS-31 Expire idle sessions after 15 minutes
 ```
 
-Call `why-for-commits` with both lines as `commits`, `filePath: "src/payments/paycore.js"` and
-`question: "Can I raise MAX_RETRIES from 3 to 5?"`.
+Call `why-for-commits` with that line as `commits`, `filePath: "src/auth/session.js"` and
+`question: "Can I raise the session limit from 15 minutes to 8 hours?"`.
 
-WhyLine returns the decision in SHOP-10 and ADR-007 (*at most 3 retries with exponential backoff
-and one idempotency key per order*) and warns that it replaced the 5 retries from SHOP-8.
-Answer: "I would not raise it. The team already had 5 retries (SHOP-8) and replaced them with 3 in
-SHOP-10 and ADR-007 (links): the checkout page gives up after 3 s, and 99.6% of transient errors
-succeed by the third attempt. Do you still want to change it?"
+Say that WhyLine returns a decision from OPS-31: *idle sessions end after 15 minutes, because the
+warehouse tablets are shared between shifts*. Do not edit the file yet. Answer: "I would not change it
+for everyone. OPS-31 (link) set 15 minutes because the warehouse tablets are shared between shifts. Do
+you still want 8 hours?"
+
+The example only shows the steps. Always answer from what the tool returned, never from this file.
 
 ## Setup
 
