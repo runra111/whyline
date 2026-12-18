@@ -58,6 +58,17 @@
   ],
   "decisions": [
     {
+      "text": "Decision: at most 3 retries, exponential backoff 200/400/800 ms with jitter, and every attempt sends the same Idempotency-Key (the order id).",
+      "context": "We chose 3 because the checkout page gives up after 3 s, and the retry logs from Black Friday show 99.6% of transient errors succeed by the third attempt.",
+      "sourceType": "jira-description",
+      "sourceTitle": "SHOP-10 Payment retries: cap at 3 with backoff and idempotency keys",
+      "sourceUrl": "https://one-atlas-wegs.atlassian.net/browse/SHOP-10",
+      "issueKey": "SHOP-10",
+      "author": "Dana Kim",
+      "date": "2026-12-03T11:20:00Z",
+      "confidence": 0.85
+    },
+    {
       "text": "Cap payment retries at 3 with exponential backoff (200/400/800 ms), because the checkout page times out after 3 s and our logs show that 99.6% of transient PayCore errors recover by the third attempt.",
       "sourceType": "confluence",
       "sourceTitle": "ADR-007: Payment retry policy",
@@ -73,7 +84,8 @@
       "sourceUrl": "https://one-atlas-wegs.atlassian.net/browse/SHOP-10?focusedCommentId=10231",
       "author": "Marcus Reyes",
       "date": "2026-12-01T09:47:00Z",
-      "confidence": 0.86
+      "confidence": 0.86,
+      "issueKey": "SHOP-10"
     },
     {
       "text": "Do not retry card declines at all, only network errors, 429 and 5xx: card networks flag repeated attempts on a declined card.",
@@ -83,7 +95,8 @@
       "author": "Dana Kim",
       "date": "2026-12-10T08:15:00Z",
       "confidence": 0.81,
-      "context": "Card networks limit repeated attempts on a declined card, and PayCore may flag merchants that retry declines automatically."
+      "context": "Card networks limit repeated attempts on a declined card, and PayCore may flag merchants that retry declines automatically.",
+      "issueKey": "SHOP-13"
     },
     {
       "text": "Maybe we should also retry 'insufficient funds' declines once after a minute, some customers top up their card right away.",
@@ -92,7 +105,13 @@
       "sourceUrl": "https://one-atlas-wegs.atlassian.net/browse/SHOP-12?focusedCommentId=10302",
       "author": "Leo Novak",
       "date": "2026-12-05T13:02:00Z",
-      "confidence": 0.38
+      "confidence": 0.38,
+      "issueKey": "SHOP-12",
+      "status": "cancelled",
+      "replacedBy": {
+        "label": "SHOP-13",
+        "url": "https://one-atlas-wegs.atlassian.net/browse/SHOP-13"
+      }
     },
     {
       "text": "Retry failed PayCore requests 5 times with a fixed 1 s delay to survive provider hiccups during Black Friday.",
@@ -101,11 +120,14 @@
       "sourceUrl": "https://one-atlas-wegs.atlassian.net/browse/SHOP-8",
       "author": "Leo Novak",
       "date": "2026-11-10T10:00:00Z",
-      "confidence": 0.74
+      "confidence": 0.74,
+      "issueKey": "SHOP-8",
+      "status": "replaced",
+      "replacedBy": {
+        "label": "SHOP-10",
+        "url": "https://one-atlas-wegs.atlassian.net/browse/SHOP-10"
+      }
     }
   ],
-  "warnings": [
-    "The decision in SHOP-8 (5 retries, fixed delay) was replaced by SHOP-10 after the duplicate-charge incident.",
-    "The idea in SHOP-12 (retry soft declines) was cancelled in SHOP-13."
-  ]
+  "warnings": []
 }

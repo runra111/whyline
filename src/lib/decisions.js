@@ -48,6 +48,17 @@ export function scoreSentence(sentence) {
   return count(DECISION_MARKERS) + 0.5 * count(REASON_MARKERS);
 }
 
+const CANCEL_VERB = /\bcancel(s|led|ed)?\b|(отменяет|отменили|отменён)/i;
+const ISSUE_KEY_RE = /\b[A-Z][A-Z0-9]+-\d+\b/g;
+
+// "Cancels the idea from SHOP-12" -> { kind: 'cancelled', keys: ['SHOP-12'] }.
+export function replacementTargets(sentence) {
+  return {
+    kind: CANCEL_VERB.test(sentence) ? 'cancelled' : 'replaced',
+    keys: [...new Set(sentence.match(ISSUE_KEY_RE) || [])],
+  };
+}
+
 // Sentences saying that an earlier decision was replaced or cancelled.
 export function findReplacements(text) {
   return splitSentences(text).filter(

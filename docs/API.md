@@ -24,7 +24,7 @@ type WhyReport = {
   issues: Issue[];          // задачи Jira, найденные по ключам и ссылкам
   pages: Page[];            // страницы Confluence, связанные с задачами
   decisions: Decision[];    // найденные решения, интерфейс сортирует сам: новые сверху
-  warnings: string[];       // показать жёлтой плашкой, если не пусто
+  warnings: string[];       // показать жёлтой плашкой, если не пусто; замены, отмеченные в status, сюда не попадают
 };
 
 type Issue = {
@@ -53,6 +53,9 @@ type Decision = {
   author?: string;
   date?: string;            // ISO 8601
   confidence: number;       // 0..1, ниже 0.5 — показывать бледнее с пометкой "possible"
+  issueKey?: string;        // задача, из которой взято решение (нет у страниц Confluence)
+  status?: 'replaced' | 'cancelled';         // более поздняя задача или страница заменила или отменила его
+  replacedBy?: { label: string; url: string }; // кто заменил: "SHOP-10" или название страницы
 };
 ```
 

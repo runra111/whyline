@@ -204,6 +204,131 @@ p {
   color: var(--ds-text-subtlest, #626f86);
 }
 
+/* ---------- short answer ---------- */
+
+.wl-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  border-left: 4px solid var(--ds-border-success, #22a06b);
+  background: var(--ds-background-neutral-subtle-hovered, #f7f8f9);
+}
+
+.wl-summary--old {
+  border-left-color: var(--ds-border-discovery, #8270db);
+}
+
+.wl-summary p {
+  margin: 0;
+}
+
+.wl-summary__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ds-text-subtle, #44546f);
+}
+
+.wl-summary__text {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--ds-text, #172b4d);
+}
+
+.wl-summary__text--old {
+  font-weight: 400;
+  color: var(--ds-text-subtle, #44546f);
+}
+
+.wl-summary__row {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 8px;
+  color: var(--ds-text, #172b4d);
+}
+
+.wl-summary__label {
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ds-text-subtlest, #626f86);
+}
+
+.wl-summary__old {
+  color: var(--ds-text-subtle, #44546f);
+}
+
+.wl-lozenge--moved {
+  background: var(--ds-background-discovery, #f3f0ff);
+  color: var(--ds-text-discovery, #5e4db2);
+}
+
+/* ---------- decisions as a timeline ---------- */
+
+.wl-timeline {
+  position: relative;
+  padding-left: 20px;
+}
+
+/* the line */
+.wl-timeline::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ds-border, #091e4224);
+}
+
+.wl-timeline__item {
+  position: relative;
+}
+
+/* a dot per decision: filled while in force, hollow once replaced */
+.wl-timeline__item::before {
+  content: '';
+  position: absolute;
+  left: -19px;
+  top: 16px;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--ds-icon-brand, #0c66e4);
+  box-shadow: 0 0 0 2px var(--ds-surface, #ffffff);
+}
+
+.wl-timeline__item--old::before {
+  background: var(--ds-surface, #ffffff);
+  border: 2px solid var(--ds-border-bold, #758195);
+}
+
+.wl-timeline__divider {
+  position: relative;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ds-text-subtlest, #626f86);
+}
+
+.wl-card__status {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ds-text-subtle, #44546f);
+}
+
 /* ---------- related issues and pages ---------- */
 
 .wl-list {

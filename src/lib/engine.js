@@ -2,7 +2,7 @@
 //   api.jira(path, options?)       -> parsed JSON (Jira REST, as the user)
 //   api.confluence(path, options?) -> parsed JSON or null when Confluence is not available
 //   api.baseUrl                    -> "https://<site>.atlassian.net"
-import { findDecisionSentences, findReplacements } from './decisions.js';
+import { findDecisionSentences, findReplacements, replacementTargets } from './decisions.js';
 import { adfToText, storageToText, excerpt } from './text.js';
 import { emptyReport } from './report.js';
 
@@ -20,8 +20,39 @@ function toDecisions(text, source) {
   }));
 }
 
-// Quotes the sentence, so the reader can judge which decision was replaced by which.
-const replacementWarnings = (text, where) => findReplacements(text).map((s) => `${where}: "${s}"`);
+// Quotes the sentence, so the reader can judge which decision was replaced by which. The issue
+// keys in it are kept as well: markReplaced() uses them to mark the decisions they point to.
+function addReplacements(report, text, where, by) {
+  for (const sentence of findReplacements(text)) {
+    const warning = `${where}: "${sentence}"`;
+    report.warnings.push(warning);
+    const { kind, keys } = replacementTargets(sentence);
+    const targets = keys.filter((k) => k !== by.key);
+    if (targets.length) report.replacements.push({ warning, kind, targets, by });
+  }
+}
+
+// A decision from an issue that a later issue or page replaced gets
+// status 'replaced' or 'cancelled' and replacedBy { label, url }. The warning for a replacement
+// that could be shown on the decisions themselves is dropped; the rest stay as warnings.
+export function markReplaced(report) {
+  const resolved = new Set();
+  for (const r of report.replacements || []) {
+    for (const key of r.targets) {
+      const hit = report.decisions.filter((d) => d.issueKey === key);
+      if (!hit.length) continue;
+      resolved.add(r.warning);
+      for (const d of hit) {
+        if (d.status) continue;
+        d.status = r.kind;
+        d.replacedBy = { label: r.by.key || r.by.title, url: r.by.url };
+      }
+    }
+  }
+  report.warnings = report.warnings.filter((w) => !resolved.has(w));
+  delete report.replacements;
+  return report;
+}
 
 async function loadIssue(api, key) {
   const fields = 'summary,status,assignee,updated,description,issuelinks';
@@ -99,22 +130,27 @@ export async function collectForKeys(api, keys, query) {
         sourceType: 'jira-description',
         sourceTitle: `${issue.key} ${summary.summary}`,
         sourceUrl: summary.url,
+        issueKey: issue.key,
         author: summary.assignee,
         date: summary.updated,
       })
     );
-    report.warnings.push(...replacementWarnings(description, issue.key));
+    addReplacements(report, description, issue.key, { key: issue.key, url: summary.url });
     for (const c of comments) {
       const body = adfToText(c.body);
       const source = {
         sourceType: 'jira-comment',
         sourceTitle: `${issue.key} comment`,
         sourceUrl: `${summary.url}?focusedCommentId=${c.id}`,
+        issueKey: issue.key,
         author: c.author?.displayName,
         date: c.created,
       };
       report.decisions.push(...toDecisions(body, source));
-      report.warnings.push(...replacementWarnings(body, `${issue.key}, comment${source.author ? ` by ${source.author}` : ''}`));
+      addReplacements(report, body, `${issue.key}, comment${source.author ? ` by ${source.author}` : ''}`, {
+        key: issue.key,
+        url: source.sourceUrl,
+      });
       for (const url of body.match(/https?:\/\/\S+/g) || []) {
         const id = pageIdFromUrl(url);
         if (id) pageIds.add(id);
@@ -167,7 +203,7 @@ async function addPages(api, report, ids, accept = () => true) {
         date: page.date,
       })
     );
-    report.warnings.push(...replacementWarnings(page.text, page.title));
+    addReplacements(report, page.text, page.title, { title: page.title, url: page.url });
   }
 }
 
@@ -200,5 +236,5 @@ export function dedupe(report) {
     return true;
   });
   report.warnings = [...new Set(report.warnings)];
-  return report;
+  return markReplaced(report);
 }

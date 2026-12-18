@@ -2,9 +2,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { DecisionCard } from './components/DecisionCard.jsx';
 import { EmptyState, ErrorState, LoadingState } from './components/States.jsx';
 import { IssueList, PageList } from './components/Related.jsx';
+import { Summary } from './components/Summary.jsx';
 import { WarningBanner } from './components/WarningBanner.jsx';
+import { pickSummary } from './summary.js';
 
 const byDateDesc = (a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0);
+const isOld = (d) => Boolean(d.status && d.replacedBy);
 
 // The person to ask when nothing was found: assignee of the issue we asked about,
 // otherwise anyone assigned to a related issue.
@@ -19,7 +22,7 @@ function normalize(report) {
     query: report?.query ?? {},
     issues: report?.issues ?? [],
     pages: report?.pages ?? [],
-    decisions: [...(report?.decisions ?? [])].sort(byDateDesc),
+    decisions: report?.decisions ?? [],
     warnings: report?.warnings ?? [],
   };
 }
@@ -46,12 +49,17 @@ export default function App({ load }) {
 }
 
 function Report({ report }) {
-  const { decisions, pages, warnings } = report;
+  const { pages, warnings } = report;
+  // Newest first, and decisions that are no longer in force after all the others.
+  const inForce = report.decisions.filter((d) => !isOld(d)).sort(byDateDesc);
+  const old = report.decisions.filter(isOld).sort(byDateDesc);
+  const decisions = [...inForce, ...old];
   // The issue the panel is open on is already on screen; list only the others.
   const issues = report.issues.filter((issue) => issue.key !== report.query.issueKey);
 
   return (
     <>
+      <Summary summary={pickSummary(report)} />
       <WarningBanner warnings={warnings} />
 
       <section className="wl-section" aria-labelledby="wl-decisions">
@@ -61,11 +69,18 @@ function Report({ report }) {
         {decisions.length === 0 ? (
           <EmptyState assignee={whoToAsk(report)} />
         ) : (
-          <ol className="wl-decisions">
+          <ol className="wl-decisions wl-timeline">
             {decisions.map((decision, index) => (
-              <li key={`${decision.sourceUrl}-${index}`}>
-                <DecisionCard decision={decision} />
-              </li>
+              <React.Fragment key={`${decision.sourceUrl}-${index}`}>
+                {index === inForce.length && index > 0 && (
+                  <li className="wl-timeline__divider" aria-hidden="true">
+                    No longer in force
+                  </li>
+                )}
+                <li className={`wl-timeline__item${isOld(decision) ? ' wl-timeline__item--old' : ''}`}>
+                  <DecisionCard decision={decision} />
+                </li>
+              </React.Fragment>
             ))}
           </ol>
         )}

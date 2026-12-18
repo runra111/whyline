@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { collectForKeys, searchTopic, dedupe } from '../src/lib/engine.js';
 import { statusAppearance } from '../src/frontend/format.js';
 import { adfToText, storageToText } from '../src/lib/text.js';
+import { reportToText } from '../src/lib/report.js';
 
 const adf = (text) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
 
@@ -92,4 +93,42 @@ test('topic search goes through JQL', async () => {
   const r = await searchTopic(api, 'payment "retry"', 'SHOP');
   assert.ok(api.calls.includes('/rest/api/3/search/jql'));
   assert.equal(r.issues[0].key, 'SHOP-42');
+});
+
+test('a decision replaced or cancelled by a later issue is marked, and its warning dropped', async () => {
+  const issue = (key, description, links = []) => ({
+    key,
+    fields: { summary: key, status: { name: 'Done' }, updated: '2026-12-01T00:00:00Z', description: adf(description),
+      issuelinks: links.map((k) => ({ outwardIssue: { key: k } })) },
+  });
+  const issues = {
+    'PAY-2': issue('PAY-2', 'Decision: retry at most 3 times. Replaces the policy from PAY-1. Cancels the idea from PAY-3.', ['PAY-1', 'PAY-3', 'PAY-4']),
+    'PAY-1': issue('PAY-1', 'Decision: retry 5 times with a fixed delay.'),
+    'PAY-3': issue('PAY-3', 'We decided to also retry card declines.'),
+    'PAY-4': issue('PAY-4', 'Supersedes the decision in PAY-9.'),
+  };
+  const api = {
+    baseUrl: 'https://x.atlassian.net',
+    async jira(path) {
+      const m = path.match(/issue\/([^/?]+)(\/(comment|remotelink))?/);
+      if (m[3] === 'comment') return { comments: [] };
+      if (m[3] === 'remotelink') return [];
+      return issues[decodeURIComponent(m[1])];
+    },
+    async confluence() {
+      return null;
+    },
+  };
+  const r = dedupe(await collectForKeys(api, ['PAY-2'], { type: 'issue', issueKey: 'PAY-2' }));
+  const by = (key) => r.decisions.find((d) => d.issueKey === key);
+  assert.equal(by('PAY-2').status, undefined);
+  assert.equal(by('PAY-1').status, 'replaced');
+  assert.deepEqual(by('PAY-1').replacedBy, { label: 'PAY-2', url: 'https://x.atlassian.net/browse/PAY-2' });
+  assert.equal(by('PAY-3').status, 'cancelled');
+  // PAY-9 has no decision in the report, so that sentence stays a warning.
+  assert.deepEqual(r.warnings, ['PAY-4: "Supersedes the decision in PAY-9."']);
+  assert.equal('replacements' in r, false);
+  const text = reportToText(r);
+  assert.match(text, /\(replaced by PAY-2, no longer in force\) Decision: retry 5 times/);
+  assert.ok(text.indexOf('retry at most 3') < text.indexOf('retry 5 times'));
 });

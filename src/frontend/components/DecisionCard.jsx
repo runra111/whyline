@@ -12,13 +12,25 @@ const sourceLabel = {
 };
 
 export function DecisionCard({ decision }) {
-  const { text, context, sourceType, sourceTitle, sourceUrl, author, date, confidence } = decision;
+  const { text, context, sourceType, sourceTitle, sourceUrl, author, date, confidence, status, replacedBy } = decision;
   const possible = typeof confidence === 'number' && confidence < LOW_CONFIDENCE;
+  const old = Boolean(status && replacedBy);
   const Icon = sourceIcon[sourceType] ?? PageIcon;
 
   return (
-    <article className={`wl-card${possible ? ' wl-card--possible' : ''}`}>
-      {possible && (
+    <article className={`wl-card${possible || old ? ' wl-card--possible' : ''}`}>
+      {old && (
+        <p className="wl-card__status">
+          <span className="wl-lozenge wl-lozenge--moved">{status === 'cancelled' ? 'Cancelled' : 'Replaced'}</span>
+          <span>
+            by{' '}
+            <Link href={replacedBy.url} className="wl-link">
+              {replacedBy.label}
+            </Link>
+          </span>
+        </p>
+      )}
+      {possible && !old && (
         <span className="wl-lozenge wl-lozenge--subtle" title={`Confidence ${Math.round(confidence * 100)}%`}>
           Possible decision
         </span>
